@@ -1,0 +1,197 @@
+<header class="top">
+  <div class="mark">
+    <span class="mark-in">GIF</span>
+    <span class="mark-arrow">&#8594;</span>
+    <span class="mark-out">RISC&#8209;V</span>
+  </div>
+</header>
+
+<main class="shell">
+  <aside class="panel controls">
+    <label
+      class="drop"
+      [class.drop-live]="dragging()"
+      (dragover)="$event.preventDefault(); dragging.set(true)"
+      (dragleave)="dragging.set(false)"
+      (drop)="onDrop($event)"
+    >
+      <input type="file" accept="image/gif,image/*" (change)="onPick($event)" hidden />
+      <span class="drop-title">{{ fileName() || 'Choose GIF or image' }}</span>
+      <span class="drop-hint">
+        @if (gif()) {
+          {{ gif()!.width }}&times;{{ gif()!.height }} &middot;
+          @if (gif()!.frames.length === 1) {
+            static image
+          } @else {
+            {{ gif()!.frames.length }} frames in file
+          }
+        } @else {
+          drag here or click
+        }
+      </span>
+    </label>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <section class="group">
+      <h2>Grid</h2>
+
+      <div class="row">
+        <label for="w">Columns</label>
+        <input id="w" type="number" min="4" max="128" [value]="width()"
+               (change)="width.set(num($event))" />
+      </div>
+      <div class="row">
+        <label for="h">Rows</label>
+        <input id="h" type="number" min="4" max="128" [value]="height()"
+               (change)="height.set(num($event))" />
+      </div>
+
+      <div class="row">
+        <label for="fit">Fit</label>
+        <select id="fit" [value]="fit()" (change)="fit.set($any(text($event)))">
+          <option value="cover">Crop overflow</option>
+          <option value="contain">Fit whole</option>
+          <option value="stretch">Stretch</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="bg">Background color</label>
+        <input id="bg" type="color" [value]="backgroundCss" (input)="setBackground($event)" />
+      </div>
+
+      <div class="slider">
+        <label for="colors">Colors <b>{{ maxColors() }}</b></label>
+        <input id="colors" type="range" min="2" max="64" [value]="maxColors()"
+               (input)="maxColors.set(num($event))" />
+      </div>
+      <div class="slider">
+        <label for="bri">Brightness <b>{{ brightness().toFixed(2) }}</b></label>
+        <input id="bri" type="range" min="0.4" max="1.8" step="0.05" [value]="brightness()"
+               (input)="brightness.set(num($event))" />
+      </div>
+      <div class="slider">
+        <label for="con">Contrast <b>{{ contrast().toFixed(2) }}</b></label>
+        <input id="con" type="range" min="0.4" max="2.2" step="0.05" [value]="contrast()"
+               (input)="contrast.set(num($event))" />
+      </div>
+      <div class="slider">
+        <label for="sat">Saturation <b>{{ saturation().toFixed(2) }}</b></label>
+        <input id="sat" type="range" min="0" max="2.5" step="0.05" [value]="saturation()"
+               (input)="saturation.set(num($event))" />
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>Frames</h2>
+      <div class="slider">
+        <label for="max">Max frames <b>{{ maxFrames() }}</b></label>
+        <input id="max" type="range" min="1" max="120" [value]="maxFrames()"
+               (input)="maxFrames.set(num($event))" />
+      </div>
+      <div class="slider">
+        <label for="step">Take 1 every <b>{{ frameStep() }}</b></label>
+        <input id="step" type="range" min="1" max="8" [value]="frameStep()"
+               (input)="frameStep.set(num($event))" />
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>Code</h2>
+      <div class="row">
+        <label for="lui">Base (lui)</label>
+        <input id="lui" type="text" spellcheck="false" [value]="luiHex()"
+               (change)="luiHex.set(text($event).replace('0x',''))" />
+      </div>
+      <div class="slider">
+        <label for="delay">Wait per hundredth <b>{{ delayFactor() }}</b></label>
+        <input id="delay" type="range" min="10" max="3000" step="10" [value]="delayFactor()"
+               (input)="delayFactor.set(num($event))" />
+      </div>
+      <label class="check">
+        <input type="checkbox" [checked]="diffOnly()" (change)="diffOnly.set(bool($event))" />
+        <span>Only redraw pixels that changed</span>
+      </label>
+      <label class="check">
+        <input type="checkbox" [checked]="loop()" (change)="loop.set(bool($event))" />
+        <span>Loop forever</span>
+      </label>
+    </section>
+  </aside>
+
+  <section class="panel stage">
+    <div class="screen">
+      <canvas
+        #board
+        class="board"
+        (pointermove)="onBoardMove($event)"
+        (pointerleave)="onBoardLeave()"
+        (click)="onBoardClick()"
+      ></canvas>
+      <div class="grid-lines" aria-hidden="true"
+           [style.--cols]="width()" [style.--rows]="height()"></div>
+      @if (!frameCount()) {
+        <p class="empty">The display lights up once a GIF or image comes in.</p>
+      }
+    </div>
+
+    <div class="transport">
+      <button class="ghost" [class.active]="playing()" (click)="playing.set(!playing())" [disabled]="!frameCount()">
+        {{ playing() ? 'Pause' : 'Play' }}
+      </button>
+      <input class="scrub" type="range" min="0" [max]="frameCount() ? frameCount() - 1 : 0"
+             [value]="current()" [disabled]="!frameCount()"
+             (input)="playing.set(false); current.set(num($event))" />
+      <span class="counter">{{ frameCount() ? current() + 1 : 0 }}/{{ frameCount() }}</span>
+    </div>
+
+    <div class="inspect">
+      @if (hover(); as h) {
+        <span class="chip" [style.background]="css(h.color)"></span>
+        <code class="inspect-code">sw x7, {{ offsetOf(h.index) }}</code>
+        <span class="inspect-meta">
+          column {{ h.x }}, row {{ h.y }} &middot; {{ hex(h.color) }}
+          @if (h.line != null) { &middot; code line {{ h.line + 1 }} }
+        </span>
+      } @else {
+        <span class="inspect-meta">Hover a pixel to see its store instruction.</span>
+      }
+    </div>
+
+    @if (palette().length) {
+      <div class="palette">
+        @for (c of palette(); track c) {
+          <span class="swatch" [style.background]="css(c)" [title]="hex(c)"></span>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="panel output">
+    <div class="output-head">
+      <div class="stats">
+        @if (asm(); as a) {
+          <span><b>{{ a.instructions }}</b> instructions</span>
+          <span><b>{{ a.stores }}</b> stores</span>
+          <span><b>{{ colorCount() }}</b> colors</span>
+          <span><b>{{ frameCount() }}</b> frames</span>
+        } @else {
+          <span>no code yet</span>
+        }
+      </div>
+      <div class="actions">
+        <button class="ghost" (click)="jumpToFrame()" [disabled]="!asm()">Go to frame</button>
+        <button class="ghost" (click)="copyCode()" [disabled]="!asm()">
+          {{ copied() ? 'Copied' : 'Copy' }}
+        </button>
+        <button class="solid" (click)="downloadCode()" [disabled]="!asm()">Download .asm</button>
+      </div>
+    </div>
+
+    <pre #codeBox class="code">{{ asm()?.code || '# waiting for a GIF' }}</pre>
+  </section>
+</main>
+ 

@@ -1,0 +1,99 @@
+:root {
+  --s1: #1e1e1e;
+  --s2: #292929;
+  --s3: #3a3a3a;
+  --s4: #4c4c4c;
+  --s5: #5e5e5e;
+  --s6: #707070;
+  --s7: #828282;
+
+  --t1: #000000;
+  --t2: #1a1a1a;
+  --t3: #333333;
+  --t4: #434343;
+  --t5: #cccccc;
+  --t6: #e5e5e5;
+  --t7: #ffffff;
+
+  --p1: #e35c1f;
+  --p2: #ee6224;
+  --p3: #f06e29;
+  --p4: #f37a2e;
+  --p5: #f68633;
+  --p6: #f99238;
+  --p7: #fd9e3d;
+
+  --bg: var(--s1);
+  --surface: var(--s2);
+  --surface-hover: var(--s3);
+  --surface-pressed: var(--s4);
+  --recessed: var(--s1);
+  --border: var(--s3);
+  --border-strong: var(--s4);
+
+  --text-primary: var(--t6);
+  --text-heading: var(--t7);
+  --text-secondary: var(--s7);
+  --text-disabled: var(--s6);
+
+  --accent: var(--p2);
+  --accent-strong: var(--p1);
+  --accent-soft: var(--p6);
+  --accent-ink: var(--t2);
+
+  --font-chrome: 'SF Mono', 'Cascadia Code', 'Fira Code', monospace;
+  --font-code: 'JetBrains Mono', monospace;
+  --font-mem: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+  --font-console: 'Source Code Pro', ui-monospace, 'Fira Code', 'JetBrains Mono', monospace;
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --s1: #bcbcbc;
+    --s2: #a5a5a5;
+    --s3: #8e8e8e;
+    --s4: #787878;
+    --s5: #616161;
+    --s6: #4a4a4a;
+    --s7: #333333;
+
+    --p1: #d95318;
+    --p2: #c94c15;
+    --p3: #b84512;
+
+    --text-primary: var(--t2);
+    --text-heading: var(--t1);
+    --text-secondary: var(--s6);
+    --text-disabled: var(--s5);
+    --accent-ink: var(--t7);
+
+    color-scheme: light;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-chrome);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
