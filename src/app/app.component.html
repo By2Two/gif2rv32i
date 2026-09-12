@@ -187,11 +187,32 @@
         <button class="ghost" (click)="copyCode()" [disabled]="!asm()">
           {{ copied() ? 'Copied' : 'Copy' }}
         </button>
-        <button class="solid" (click)="downloadCode()" [disabled]="!asm()">Download .asm</button>
+        <button class="solid" (click)="openDownload()" [disabled]="!asm()">Download</button>
       </div>
     </div>
 
     <pre #codeBox class="code">{{ asm()?.code || '# waiting for a GIF' }}</pre>
   </section>
 </main>
- 
+
+@if (showDownload()) {
+  <div class="modal-backdrop" (click)="closeDownload()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <h2>Download</h2>
+        <button class="ghost icon" (click)="closeDownload()" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-hint">Choose what to save.</p>
+      <div class="modal-options">
+        <button class="modal-option" (click)="downloadAsm()">
+          <span class="modal-option-title">RISC&#8209;V assembly</span>
+          <span class="modal-option-meta">asm file</span>
+        </button>
+        <button class="modal-option" (click)="downloadImage()">
+          <span class="modal-option-title">Converted image</span>
+          <span class="modal-option-meta">gif file</span>
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -12,6 +12,7 @@ import { isGifBuffer, decodeStaticImage } from './lib/static-image';
 import { FitMode, pixelateFrame } from './lib/pixelate';
 import { countColors, quantizeFrames } from './lib/quantize';
 import { generateAsm } from './lib/asm';
+import { encodeGif } from './lib/gif-encode';
 
 interface Hover {
   x: number;
@@ -58,6 +59,7 @@ export class AppComponent {
   readonly playing = signal(true);
   readonly hover = signal<Hover | null>(null);
   readonly copied = signal(false);
+  readonly showDownload = signal(false);
 
   private timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -297,7 +299,15 @@ export class AppComponent {
     setTimeout(() => this.copied.set(false), 1600);
   }
 
-  downloadCode() {
+  openDownload() {
+    this.showDownload.set(true);
+  }
+
+  closeDownload() {
+    this.showDownload.set(false);
+  }
+
+  downloadAsm() {
     const code = this.asm()?.code;
     if (!code) {
       return;
@@ -309,6 +319,24 @@ export class AppComponent {
     a.download = name;
     a.click();
     URL.revokeObjectURL(url);
+    this.closeDownload();
+  }
+
+  downloadImage() {
+    const frames = this.frames();
+    const picked = this.picked();
+    if (!frames?.length || !picked) {
+      return;
+    }
+    const bytes = encodeGif(frames, this.width(), this.height(), picked.delays, this.loop());
+    const name = (this.fileName().replace(/\.[^.]+$/, '') || 'animation') + '.gif';
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'image/gif' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(url);
+    this.closeDownload();
   }
 
   num(event: Event): number {

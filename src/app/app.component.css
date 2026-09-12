@@ -482,6 +482,94 @@ button:disabled {
   color: var(--text-heading);
 }
 
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, black 55%, transparent);
+  backdrop-filter: blur(2px);
+  z-index: 10;
+}
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(360px, calc(100vw - 40px));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-head h2 {
+  margin: 0;
+  font-family: var(--font-chrome);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.modal-hint {
+  margin: -8px 0 0;
+  font-family: var(--font-console);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+button.icon {
+  min-height: unset;
+  padding: 2px 8px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.modal-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.modal-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-height: unset;
+  padding: 10px 12px;
+  background: var(--recessed);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.modal-option:hover:not(:disabled) {
+  border-color: var(--s5);
+  background: var(--surface-hover);
+}
+
+.modal-option-title {
+  font-family: var(--font-chrome);
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--text-heading);
+}
+
+.modal-option-meta {
+  font-family: var(--font-mem);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
